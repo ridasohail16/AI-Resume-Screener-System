@@ -1,0 +1,79 @@
+========================================================================
+MODEL DOCUMENTATION: AI-POWERED RESUME SCREENING ENGINE (TASK ID: AI-2)
+========================================================================
+
+1. SYSTEM ARCHITECTURE Overview
+------------------------------------------------------------------------
+The system is built as a modular pipeline designed to ingest unstructured 
+PDF files, parse their textual representations, and map them semantically 
+against standard hiring profiles using an LLM reasoning engine.
+
+[Raw PDF Files] -> (pypdf text extraction) -> [Clean String Text]
+                                                     |
+[Job Description] -----------------------------------> v
+                                            (Google Gemini 2.5 Flash API)
+                                                     |
+                                                     v
+[Interactive Recruiter Analytics Dashboard] <- (JSON Struct Serialization)
+
+
+2. MODEL SELECTION & RATIONALE
+------------------------------------------------------------------------
+* Foundation LLM Provider: Google AI Studio
+* Model Variant: gemini-2.5-flash
+
+* Rationale:
+  - Latency & Cost Optimization: The "Flash" variant is highly optimized 
+    for fast processing, handling multiple long-form applicant resumes 
+    in seconds.
+  - Large Context Window: Native support for long text inputs prevents 
+    resumes from getting truncated during processing.
+  - Native Structured Outputs: By setting response_mime_type to JSON, 
+    the model guarantees valid output object structures without raw string 
+    parsing exceptions.
+
+
+3. DATA EXTRACTION & PROCESSING PIPELINE
+------------------------------------------------------------------------
+* Step 1: Text Layer Extraction
+  The system uses the 'pypdf' library to iterate through the uploaded PDF 
+  document pages, reading and appending raw character streams into a unified 
+  string variable. This ensures the engine remains template-agnostic.
+
+* Step 2: Context Construction & Prompt Engineering
+  The extracted text block is wrapped in a system prompt instruction block 
+  alongside the target job description. Zero-shot prompting with explicit 
+  JSON schema specifications guides the model to evaluate the candidate's 
+  profile uniformly.
+
+
+4. EXPLAINABLE SCORING METHODOLOGY
+------------------------------------------------------------------------
+To ensure fair and transparent ranking, the matching score (0-100%) is calculated 
+using a multi-dimensional semantic analysis weighting system:
+
+* Core Skill Set Alignment (Weight: 50%)
+  The engine cross-references required and preferred technical tools. It 
+  understands synonyms and industry semantic terminology (e.g., recognizing 
+  that experience with "Django" or "Flask" implies deep "Python" proficiency).
+
+* Professional Experience Depth & Tenor (Weight: 30%)
+  Evaluates the candidate's time in past roles, leadership indicators, and 
+  project outcomes to measure true alignment with the target seniority.
+
+* Educational & Domain Foundation (Weight: 20%)
+  Cross-checks formal degrees, technical certifications, and academic specialization.
+
+
+5. STRUCTURAL SUMMARY OF SYSTEM CAPABILITIES
+------------------------------------------------------------------------
+Beyond standard keyword parsing, the intelligence engine implements the 
+following deep-learning features:
+* Semantic Similarity Analysis: Looks at the meaning of text rather than 
+  exact word matching.
+* Keyword & Entity Extraction: Isolates names, phones, emails, and tools.
+* Advanced Clustering: Categorizes candidates into distinct talent bands.
+* Multi-Job Evaluation: Simulates cross-role suitability mappings.
+* Context-Aware Internal Chatbot: Tracks and responds to specific real-time 
+  queries regarding the active candidate pool.
+========================================================================
